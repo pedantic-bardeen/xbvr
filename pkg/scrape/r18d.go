@@ -18,18 +18,36 @@ func ScrapeR18D(out *[]models.ScrapedScene, queryString string) error {
 		sc.SceneType = "VR"
 
 		req := resty.New().R()
-		req.SetHeader("User-Agent", UserAgent)
-		res := getByContentId(req, v)
+		req.SetHeader("User-Agent", getJavrUserAgent())
+		res, err := getByContentId(req, v)
+		if err != nil {
+			log.Errorf("Error visiting %s %s", r18ContentIdURL(v), err)
+			continue
+		}
 
 		if res.StatusCode() == 404 {
-			res = getByDVDId(req, v)
+			res, err = getByDVDId(req, v)
+			if err != nil {
+				log.Errorf("Error visiting %s %s", r18DVDIdURL(v), err)
+				continue
+			}
 
 			if res.StatusCode() == 200 {
 				content_id := gjson.Get(res.String(), "content_id").String()
-				res = getByContentId(req, content_id)
+				res, err = getByContentId(req, content_id)
+				if err != nil {
+					log.Errorf("Error visiting %s %s", r18ContentIdURL(content_id), err)
+					continue
+				}
 			} else {
-				return nil
+				log.Errorf("Error visiting %s %s", res.Request.URL, res.Status())
+				continue
 			}
+		}
+
+		if res.StatusCode() != 200 {
+			log.Errorf("Error visiting %s %s", res.Request.URL, res.Status())
+			continue
 		}
 
 		JsonMetadata := res.String()
@@ -140,14 +158,18 @@ func ScrapeR18D(out *[]models.ScrapedScene, queryString string) error {
 	return nil
 }
 
-func getByContentId(req *resty.Request, content_id string) *resty.Response {
-	res, _ := req.Get("https://r18.dev/videos/vod/movies/detail/-/combined=" + content_id + "/json")
-
-	return res
+func r18ContentIdURL(content_id string) string {
+	return "https://r18.dev/videos/vod/movies/detail/-/combined=" + content_id + "/json"
 }
 
-func getByDVDId(req *resty.Request, dvd_id string) *resty.Response {
-	res, _ := req.Get("https://r18.dev/videos/vod/movies/detail/-/dvd_id=" + dvd_id + "/json")
+func r18DVDIdURL(dvd_id string) string {
+	return "https://r18.dev/videos/vod/movies/detail/-/dvd_id=" + dvd_id + "/json"
+}
 
-	return res
+func getByContentId(req *resty.Request, content_id string) (*resty.Response, error) {
+	return req.Get(r18ContentIdURL(content_id))
+}
+
+func getByDVDId(req *resty.Request, dvd_id string) (*resty.Response, error) {
+	return req.Get(r18DVDIdURL(dvd_id))
 }

@@ -15,6 +15,9 @@
             <b-input v-model="javrQuery" placeholder="ID (xxxx-001)" type="search"></b-input>
             <b-button class="button is-primary" v-on:click="scrapeJAVR()">{{$t('Go')}}</b-button>
           </b-field>
+          <b-field label="User-Agent" label-position="on-border">
+            <b-input v-model="javrUserAgent" placeholder="Optional: custom User-Agent" type="search"></b-input>
+          </b-field>
           <p style="font-size: 0.75em;">
             <span style="color: red; font-weight: bold;">R18.dev:</span>
             DVD-IDs like <span style="font-family: monospace;color:#7957d5">VRKM-139</span> will only work for scenes that were released on r18.com prior to 2022-06.
@@ -102,6 +105,7 @@ export default {
       isLoading: true,
       javrScraper: 'javdatabase',
       javrQuery: '',
+      javrUserAgent: '',
       tpdbSceneUrl: '',
       customSceneTitle: '',
       customSceneID: '',
@@ -128,6 +132,7 @@ export default {
         .json()
         .then(data => {
           this.javrScraper = data.config.scraper_settings.javr.javrScraper
+          this.javrUserAgent = data.config.scraper_settings.javr.userAgent || ''
           this.isLoading = false
         })
     },
@@ -143,7 +148,7 @@ export default {
       }
     },
     scrapeJAVR () {
-      ky.post('/api/task/scrape-javr', { json: { s: this.javrScraper, q: this.javrQuery } })
+      ky.post('/api/task/scrape-javr', { json: { s: this.javrScraper, q: this.javrQuery, ua: this.javrUserAgent } })
     },
     scrapeTPDB () {
       ky.post('/api/task/scrape-tpdb', {

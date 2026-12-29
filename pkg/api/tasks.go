@@ -13,8 +13,9 @@ import (
 )
 
 type RequestScrapeJAVR struct {
-	Scraper string `json:"s"`
-	Query   string `json:"q"`
+	Scraper   string  `json:"s"`
+	Query     string  `json:"q"`
+	UserAgent *string `json:"ua,omitempty"`
 }
 
 type RequestScrapeTPDB struct {
@@ -214,7 +215,7 @@ func (i TaskResource) scrapeJAVR(req *restful.Request, resp *restful.Response) {
 	}
 
 	if r.Query != "" {
-		go tasks.ScrapeJAVR(r.Query, r.Scraper)
+		go tasks.ScrapeJAVR(r.Query, r.Scraper, r.UserAgent)
 	}
 }
 

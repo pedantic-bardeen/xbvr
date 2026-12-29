@@ -185,6 +185,7 @@ type ObjectConfig struct {
 		} `json:"tmwvrnet"`
 		Javr struct {
 			JavrScraper string `default:"javdatabase" json:"javrScraper"`
+			UserAgent   string `default:"" json:"userAgent"`
 		} `json:"javr"`
 	} `json:"scraper_settings"`
 }

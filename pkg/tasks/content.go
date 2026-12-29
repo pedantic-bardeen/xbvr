@@ -379,7 +379,7 @@ func Scrape(toScrape string, singleSceneURL string, singeScrapeAdditionalInfo st
 	}
 }
 
-func ScrapeJAVR(queryString string, scraper string) {
+func ScrapeJAVR(queryString string, scraper string, userAgent *string) {
 	if !models.CheckLock("scrape") {
 		models.CreateLock("scrape")
 		defer models.RemoveLock("scrape")
@@ -388,6 +388,9 @@ func ScrapeJAVR(queryString string, scraper string) {
 		tlog.Infof("Scraping started at %s", t0.Format("Mon Jan _2 15:04:05 2006"))
 
 		config.Config.ScraperSettings.Javr.JavrScraper = scraper
+		if userAgent != nil {
+			config.Config.ScraperSettings.Javr.UserAgent = strings.TrimSpace(*userAgent)
+		}
 		config.SaveConfig()
 
 		// Start scraping

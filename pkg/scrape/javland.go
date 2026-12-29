@@ -10,6 +10,7 @@ import (
 
 func ScrapeJavLand(out *[]models.ScrapedScene, queryString string) {
 	sceneCollector := createCollector("jav.land")
+	sceneCollector.UserAgent = getJavrUserAgent()
 
 	sceneCollector.OnHTML(`html`, func(html *colly.HTMLElement) {
 		sc := models.ScrapedScene{}

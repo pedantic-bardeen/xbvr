@@ -6,8 +6,16 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/xbapps/xbvr/pkg/config"
 	"github.com/xbapps/xbvr/pkg/models"
 )
+
+func getJavrUserAgent() string {
+	if ua := strings.TrimSpace(config.Config.ScraperSettings.Javr.UserAgent); ua != "" {
+		return ua
+	}
+	return UserAgent
+}
 
 /* Returns en empty string if this tag is to be skipped, or the
  * mapped tag if it should be included.

@@ -13,6 +13,7 @@ import (
 
 func ScrapeJavLibrary(out *[]models.ScrapedScene, queryString string) {
 	sceneCollector := createCollector("www.javlibrary.com")
+	sceneCollector.UserAgent = getJavrUserAgent()
 
 	sceneCollector.OnHTML(`html`, func(e *colly.HTMLElement) {
 		// This html page might be the redirected video details page, or the search results,

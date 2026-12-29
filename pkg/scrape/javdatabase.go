@@ -11,6 +11,7 @@ import (
 
 func ScrapeJavDB(out *[]models.ScrapedScene, queryString string) {
 	sceneCollector := createCollector("www.javdatabase.com")
+	sceneCollector.UserAgent = getJavrUserAgent()
 
 	sceneCollector.OnHTML(`html`, func(html *colly.HTMLElement) {
 		sc := models.ScrapedScene{}
